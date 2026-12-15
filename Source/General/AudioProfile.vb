@@ -1353,13 +1353,28 @@ Public Class GUIAudioProfile
             sb.Append(" " + Params.CustomSwitches)
         End If
 
-        Dim input = If(usePipe, "-", File.Escape)
+        Dim input = If(usePipe, "-", OpusencPathArgument(File))
 
         If includePaths Then
-            sb.Append(" " + input + " " + GetOutputFile.LongPathPrefix.Escape)
+            sb.Append(" " + input + " " + OpusencPathArgument(GetOutputFile))
         End If
 
         Return sb.ToString()
+    End Function
+
+    Private Shared Function OpusencPathArgument(value As String) As String
+        If String.IsNullOrEmpty(value) OrElse value = "-" Then Return value
+        If value.StartsWith("\\?\", StringComparison.Ordinal) OrElse value.StartsWith("\\.\", StringComparison.Ordinal) Then Return value.Escape
+        If value.Length < 260 Then Return value.Escape
+        If Not System.Text.RegularExpressions.Regex.IsMatch(value, "^(?:[A-Za-z]:[\\/]|[\\/]{2})") Then Return value.Escape
+
+        Dim fullPath = System.IO.Path.GetFullPath(value)
+        If fullPath.Length < 260 Then Return fullPath.Escape
+        If fullPath.StartsWith("\\", StringComparison.Ordinal) Then
+            Return ("\\?\UNC\" + fullPath.Substring(2)).Escape
+        End If
+
+        Return ("\\?\" + fullPath).Escape
     End Function
 
     Function GetQaacCommandLine(includePaths As Boolean) As String

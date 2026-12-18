@@ -176,7 +176,7 @@ BM3D = clip = mvsfunc.BM3D(clip, sigma=[3,3,3], radius1=0)
 
 BM3DCUDA | BM3DCPU =
     clip = core.resize.Bicubic(clip, format=vs.YUV420PS)
-    clip = core.bm3dcpu.BM3D(clip, ref=None, sigma=3.0, block_step=8, bm_range=9, radius=0, ps_num=2, ps_range=4, chroma=False, device_id=0, fast=False, extractor_exp=0)
+    clip = core.bm3dcpu.BM3D(clip, ref=None, sigma=3.0, block_step=8, bm_range=9, radius=0, ps_num=2, ps_range=4, chroma=False)
     clip = core.resize.Bicubic(clip, format=vs.YUV420P10)
 
 BM3DCUDA | BM3DCUDA =
